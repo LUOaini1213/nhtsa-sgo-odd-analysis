@@ -46,7 +46,7 @@ python -I -B -X utf8 scripts/run_all.py
 # 检查（CI 同样执行）
 pip install -r requirements-dev.txt
 python -I -B -X utf8 scripts/check_tables.py   # 重跑后的 17 张表与已提交版本逐字节一致
-python -m pytest -q                            # README / report.md 中带 K 编号的数字与 key_metrics.csv 一致
+python -m pytest -q                            # 紧邻 K 编号的数字、首屏与主要发现的关键数字、全部百分比对得上 output/tables
 ```
 
 - 默认读取仓库内的 `data/raw/`（NHTSA 官方 CSV 原样副本，只读）。换成别的版本时，设置环境变量 `NHTSA_SGO_DIR` 指向那个目录。

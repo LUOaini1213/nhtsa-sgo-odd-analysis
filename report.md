@@ -386,7 +386,7 @@ n：ADS 为 1,549 / 1,551 / 1,505 / 267；ADAS 为 2,359 / 2,427 / 2,352 / 237�
 ## 9. 可复现性
 - 运行命令：在仓库根目录执行 `python -I -B -X utf8 scripts/run_all.py`
 - 环境：Python 3.13.14，pandas 3.0.5，numpy 2.5.0，matplotlib 3.11.0（Windows，中文字体微软雅黑）。numpy 2.5.0 需要 Python ≥ 3.12，因此最低版本是 Python 3.12；CI 在 Ubuntu 和 Windows 上用 Python 3.12 与 3.13 重跑。
-- 自动检查：`python -I -B -X utf8 scripts/check_tables.py` 逐字节比对重跑后的 `output/tables/` 与已提交版本；`tests/test_readme_numbers.py` 核对 README 和本报告中带 K 编号的数字与 `key_metrics.csv` 一致。
+- 自动检查：`python -I -B -X utf8 scripts/check_tables.py` 逐字节比对重跑后的 `output/tables/` 与已提交版本；`tests/test_readme_numbers.py` 核对 README 和本报告中紧邻 K 编号的数字与 `key_metrics.csv` 一致，并要求两份文档里的每个百分比都能在 `output/tables/` 的某张表中找到。正文中其余的计数、倍数和时段没有自动核对。
 - 原始数据（`data/raw/`，NHTSA 官方 CSV 原样副本）只读，路径可通过环境变量 `NHTSA_SGO_DIR` 修改。不访问网络，不执行数据中的任何内容。`-I` 隔离模式保证不会从数据目录导入代码。
 - 数据源更新后重跑：清洗、统计和作图会自动更新，图中的数字全部取自汇总表。但有两处人工判断需要重新核对：`02_analyze.py` 中的积水叙述人工复核表（出现新命中时会打印“未复核”警告），以及 `pipeline.py` 中的 `TIME_BASE_SUSPECT`（检验结果与设置不一致时会打印警告）。
 

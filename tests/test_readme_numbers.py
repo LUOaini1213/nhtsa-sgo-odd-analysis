@@ -1,11 +1,14 @@
 """README.md / report.md 中的数字必须能追溯到 output/tables/。
 
-三层检查：
+四层检查：
 1. 文档里引用的每个 K 编号都存在于 key_metrics.csv；
 2. 自动检查：紧挨在「（…Kxx…）」前面的数字，必须等于该 K 编号某个数据集的 value / numerator / denominator
    （文本型 value 如 "82–264" 则取其中的数字）；
 3. README 首屏与主要发现表中、K 编号不紧挨数字的说法逐条钉住（下方 PINNED / PINNED_S3）：
-   文档必须原样包含这句话，且句中的数字等于表中的值。
+   文档必须原样包含这句话，且句中的数字等于表中的值；
+4. 兜底：两份文档里的每个百分比都要在 output/tables/ 的某个单元格中出现过。
+   这一层只查「有没有」，不查「是不是这一项」，所以碰巧等于别处数值的笔误会漏掉。
+没有覆盖：不带百分号、又不紧挨 K 编号的计数、倍数和时段（例如 report.md 中的月均事故数）。
 """
 from __future__ import annotations
 
@@ -96,6 +99,29 @@ def test_number_right_before_kid_matches(doc):
         checked += 1
     assert checked >= 10, f"{doc} 只匹配到 {checked} 处「数字（K..）」，正则可能失效"
     assert not bad, "\n".join(bad)
+
+
+def _all_table_values() -> set[Decimal]:
+    out: set[Decimal] = set()
+    for path in sorted(TABLES.glob("*.csv")):
+        with open(path, encoding="utf-8-sig", newline="") as fh:
+            for row in csv.reader(fh):
+                out.update(_dec(c.strip()) for c in row if re.fullmatch(NUM, c.strip()))
+    return out
+
+
+@pytest.mark.parametrize("doc,at_least", [("README.md", 25), ("report.md", 200)])
+def test_every_percentage_exists_in_some_table(doc, at_least):
+    values = _all_table_values()
+    checked = 0
+    bad = []
+    for lineno, line in enumerate(_doc(doc).splitlines(), 1):
+        for m in re.finditer(rf"({NUM})\s*%", line):
+            checked += 1
+            if _dec(m.group(1)) not in values:
+                bad.append(f"{doc}:{lineno} {m.group(0)}")
+    assert checked >= at_least, f"{doc} 只匹配到 {checked} 个百分比，正则可能失效"
+    assert not bad, "output/tables 中找不到这些百分比：" + "；".join(bad)
 
 
 # (文档, 必须原样出现的句子片段, 片段中的数字应等于的值)
